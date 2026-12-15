@@ -1,0 +1,11 @@
+{
+  "service": "nodepulse-portal",
+  "cors_allow_origin": "*",
+  "imds_v1_enabled": true,
+  "metadata_endpoint": "http://169.254.169.254/latest/meta-data/",
+  "storage_bucket": {
+    "name": "nodepulse-artifacts-public",
+    "public_read": true,
+    "acl": "public-read"
+  }
+}

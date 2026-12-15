@@ -1,0 +1,70 @@
+rules:
+  - id: secureloop-php-sqli
+    languages: [php]
+    severity: ERROR
+    message: "SQL Injection via string concatenation in SQL query (CWE-89)"
+    metadata:
+      cwe: "CWE-89"
+      vuln_type: "sql_injection"
+    patterns:
+      - pattern-either:
+          - pattern: $DB->query("..." . $VAR . "...")
+          - pattern: $SQL = "..." . $VAR . "...";
+
+  - id: secureloop-php-xss
+    languages: [php]
+    severity: WARNING
+    message: "Reflected XSS via unescaped echo of user input (CWE-79)"
+    metadata:
+      cwe: "CWE-79"
+      vuln_type: "xss"
+    pattern: echo ... . $VAR . ...;
+
+  - id: secureloop-php-cmdi
+    languages: [php]
+    severity: ERROR
+    message: "OS Command Injection via shell_exec with concatenated input (CWE-78)"
+    metadata:
+      cwe: "CWE-78"
+      vuln_type: "command_injection"
+    pattern: shell_exec("..." . $VAR)
+
+  - id: secureloop-php-unserialize
+    languages: [php]
+    severity: ERROR
+    message: "Insecure Deserialization via unserialize() (CWE-502)"
+    metadata:
+      cwe: "CWE-502"
+      vuln_type: "insecure_deserialization"
+    pattern: unserialize(...)
+
+  - id: secureloop-js-sqli
+    languages: [javascript]
+    severity: ERROR
+    message: "SQL Injection via concatenated query string (CWE-89)"
+    metadata:
+      cwe: "CWE-89"
+      vuln_type: "sql_injection"
+    pattern-either:
+      - pattern: $DB.prepare("..." + $X + "...")
+      - pattern: $DB.prepare(`...${$X}...`)
+
+  - id: secureloop-js-cmdi
+    languages: [javascript]
+    severity: ERROR
+    message: "Command Injection via child_process.exec concatenation (CWE-78)"
+    metadata:
+      cwe: "CWE-78"
+      vuln_type: "command_injection"
+    pattern-either:
+      - pattern: exec("..." + $X, ...)
+      - pattern: exec(`...${$X}...`, ...)
+
+  - id: secureloop-js-eval
+    languages: [javascript]
+    severity: ERROR
+    message: "Insecure deserialization / code evaluation via eval() (CWE-502)"
+    metadata:
+      cwe: "CWE-502"
+      vuln_type: "insecure_deserialization"
+    pattern: eval(...)

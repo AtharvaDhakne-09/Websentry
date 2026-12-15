@@ -1,0 +1,2 @@
+Welcome to NodePulse Portal!
+This file lives in data/welcome.txt for legitimate download verification.

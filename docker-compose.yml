@@ -1,0 +1,77 @@
+services:
+  vuln-php:
+    build:
+      context: ./targets/vuln-php
+    container_name: secureloop-vuln-php
+    ports:
+      - "8080:8080"
+    volumes:
+      - sandboxes_data:/sandboxes
+      - ./targets/vuln-php:/targets_src/vuln-php:ro
+    command: >
+      sh -c "if [ ! -f /sandboxes/vuln-php/public/index.php ]; then
+        mkdir -p /sandboxes/vuln-php && cp -r /targets_src/vuln-php/. /sandboxes/vuln-php/;
+      fi &&
+      php -d opcache.enable=0 -S 0.0.0.0:8080 -t /sandboxes/vuln-php/public"
+    restart: unless-stopped
+
+  vuln-node:
+    build:
+      context: ./targets/vuln-node
+    container_name: secureloop-vuln-node
+    ports:
+      - "8081:8081"
+    volumes:
+      - sandboxes_data:/sandboxes
+      - ./targets/vuln-node:/targets_src/vuln-node:ro
+    environment:
+      - SANDBOX_WORK_DIR=/sandboxes/vuln-node
+      - PORT=8081
+    command: >
+      sh -c "if [ ! -f /sandboxes/vuln-node/server.js ]; then
+        mkdir -p /sandboxes/vuln-node && cp -r /targets_src/vuln-node/. /sandboxes/vuln-node/;
+      fi &&
+      rm -rf /sandboxes/vuln-node/node_modules &&
+      ln -s /app/node_modules /sandboxes/vuln-node/node_modules &&
+      node /app/supervisor.js"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: secureloop-backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - vuln-php
+      - vuln-node
+    volumes:
+      - sandboxes_data:/sandboxes
+      - ./targets:/targets_src:ro
+      - backend_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - SECURELOOP_TARGETS_DIR=/targets_src
+      - SECURELOOP_SANDBOX_BASE_DIR=/sandboxes
+      - SECURELOOP_VULN_PHP_URL=http://vuln-php:8080
+      - SECURELOOP_VULN_NODE_URL=http://vuln-node:8081
+      - SECURELOOP_DATABASE_URL=sqlite+aiosqlite:///./data/secureloop.db
+      - SECURELOOP_LLM_PROVIDER=${SECURELOOP_LLM_PROVIDER:-openai}
+      - SECURELOOP_LLM_API_KEY=${SECURELOOP_LLM_API_KEY:-}
+      - SECURELOOP_LLM_MODEL=${SECURELOOP_LLM_MODEL:-gpt-4o-mini}
+      - SECURELOOP_LLM_BASE_URL=${SECURELOOP_LLM_BASE_URL:-}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: secureloop-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  sandboxes_data:
+  backend_data:

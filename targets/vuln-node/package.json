@@ -1,0 +1,13 @@
+{
+  "name": "vuln-node-target",
+  "version": "1.0.0",
+  "description": "NodePulse Portal - Intentionally Vulnerable Express Target for SecureLoop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/app.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
