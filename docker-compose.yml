@@ -4,7 +4,7 @@ services:
       context: ./targets/vuln-php
     container_name: secureloop-vuln-php
     ports:
-      - "8080:8080"
+      - "18080:8080"
     volumes:
       - sandboxes_data:/sandboxes
       - ./targets/vuln-php:/targets_src/vuln-php:ro
@@ -41,7 +41,7 @@ services:
       context: ./backend
     container_name: secureloop-backend
     ports:
-      - "8000:8000"
+      - "18000:8000"
     depends_on:
       - vuln-php
       - vuln-node

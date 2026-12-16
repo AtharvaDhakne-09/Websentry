@@ -1,5 +1,6 @@
 import React from 'react';
 import { GitBranch, Link2, Wrench } from 'lucide-react';
+import { Reveal } from './motion';
 import type { Finding } from '../types';
 import { LayerBadge, SeverityBadge, StatusBadge } from './Badges';
 
@@ -15,7 +16,7 @@ const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'] as const;
 export function ScanResultsView({ findings, onGeneratePatch, onInspectPatch, busyFindingId }: Props) {
   if (findings.length === 0) {
     return (
-      <div className="bg-panel border border-borderdark rounded-xl p-10 text-center text-slate-400 text-sm">
+      <div className="glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">
         No findings for the selected scan yet. Run a scan from Dashboard or New Scan.
       </div>
     );
@@ -27,7 +28,8 @@ export function ScanResultsView({ findings, onGeneratePatch, onInspectPatch, bus
         const group = findings.filter((f) => f.severity === sev);
         if (group.length === 0) return null;
         return (
-          <div key={sev} className="bg-panel border border-borderdark rounded-xl overflow-hidden">
+          <Reveal key={sev}>
+          <div className="glass-panel rounded-2xl overflow-hidden">
             <div className="px-5 py-3 bg-slate-900/60 border-b border-borderdark flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <SeverityBadge severity={sev} />
@@ -37,7 +39,7 @@ export function ScanResultsView({ findings, onGeneratePatch, onInspectPatch, bus
             </div>
             <div className="divide-y divide-borderdark">
               {group.map((f) => (
-                <div key={f.id} className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div key={f.id} className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors hover:bg-indigo-500/[0.04]">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-white text-sm">{f.title}</span>
@@ -83,6 +85,7 @@ export function ScanResultsView({ findings, onGeneratePatch, onInspectPatch, bus
               ))}
             </div>
           </div>
+          </Reveal>
         );
       })}
     </div>

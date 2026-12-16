@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, FileText } from 'lucide-react';
 import type { AuditLog } from '../types';
+import { Reveal } from './motion';
 
 interface Props {
   logs: AuditLog[];
@@ -18,7 +19,8 @@ export function AuditTrailView({ logs, scanId }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-panel border border-borderdark rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <Reveal>
+      <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <FileText className="w-5 h-5 text-indigo-400" />
           <div>
@@ -52,8 +54,10 @@ export function AuditTrailView({ logs, scanId }: Props) {
           </a>
         </div>
       </div>
+      </Reveal>
 
-      <div className="bg-panel border border-borderdark rounded-xl overflow-hidden">
+      <Reveal delay={0.08}>
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-8 text-center text-slate-400 text-sm">No audit events recorded yet.</div>
         ) : (
@@ -99,6 +103,7 @@ export function AuditTrailView({ logs, scanId }: Props) {
           </div>
         )}
       </div>
+      </Reveal>
     </div>
   );
 }

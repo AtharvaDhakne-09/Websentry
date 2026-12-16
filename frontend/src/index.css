@@ -4,16 +4,85 @@
 @tailwind components;
 @tailwind utilities;
 
+:root { color-scheme: dark; }
+
+html { scroll-behavior: smooth; }
+
 body {
   background-color: #090d16;
   color: #f1f5f9;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+.font-mono, code, pre { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+::selection { background: rgba(99,102,241,.45); color: #fff; }
+
+/* Slim themed scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #2b3750 transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-thumb { background: #2b3750; border-radius: 999px; }
+
+/* React Flow node (existing theme preserved) */
 .react-flow__node-default {
   background: #111827;
   color: #f8fafc;
   border: 1px solid #334155;
   border-radius: 10px;
   font-size: 12px;
+}
+
+/* Glass panel utility */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(30,41,59,.55), rgba(17,24,39,.75));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(51,65,85,.8);
+  box-shadow: 0 12px 40px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(248,250,252,.05);
+}
+
+/* Aurora drift — transform/opacity only */
+@keyframes aurora-drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(60px,30px,0) scale(1.12); } }
+@keyframes aurora-drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(-50px,40px,0) scale(.95); } }
+@keyframes aurora-drift-c { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(40px,-30px,0) scale(1.08); } }
+.aurora-blob { animation: aurora-drift-a 16s ease-in-out infinite; will-change: transform; }
+.aurora-blob-b { animation: aurora-drift-b 20s ease-in-out infinite; will-change: transform; }
+.aurora-blob-c { animation: aurora-drift-c 24s ease-in-out infinite; will-change: transform; }
+
+@keyframes gradient-pan { to { background-position: 200% center; } }
+@keyframes shiny { to { background-position: -200% center; } }
+
+/* Animated border sheen for primary hero panel */
+@keyframes border-rotate { to { --angle: 360deg; } }
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.hero-frame {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#0b1120, #0b1120) padding-box,
+    conic-gradient(from var(--angle), rgba(99,102,241,.55), rgba(52,211,153,.35), rgba(56,189,248,.25), rgba(99,102,241,.55)) border-box;
+  animation: border-rotate 7s linear infinite;
+}
+
+/* Focus visibility */
+:focus-visible { outline: 2px solid rgba(129,140,248,.8); outline-offset: 2px; border-radius: 6px; }
+
+/* Infinite marquee — transform only, duplicated track */
+@keyframes marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.marquee-track { animation: marquee-left 36s linear infinite; will-change: transform; }
+.marquee-track-rev { animation: marquee-right 44s linear infinite; will-change: transform; }
+.marquee-wrap:hover .marquee-track, .marquee-wrap:hover .marquee-track-rev { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .marquee-track-rev { animation: none !important; }
+  html { scroll-behavior: auto; }
+  .aurora-blob, .aurora-blob-b, .aurora-blob-c, .hero-frame { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+
+@media (max-width: 767px) {
+  .aurora-blob-b, .aurora-blob-c { display: none; }
 }

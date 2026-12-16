@@ -37,7 +37,7 @@ export function PatchReviewView({
 
   if (!activeFinding) {
     return (
-      <div className="bg-panel border border-borderdark rounded-xl p-10 text-center text-slate-400 text-sm">
+      <div className="glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">
         No findings available to review. Run a scan first.
       </div>
     );
@@ -48,7 +48,7 @@ export function PatchReviewView({
   return (
     <div className="space-y-5">
       {/* Selector & Controls */}
-      <div className="bg-panel border border-borderdark rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="glass-panel rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <select
             value={activeFinding.id}
@@ -98,7 +98,7 @@ export function PatchReviewView({
       </div>
 
       {!activePatch ? (
-        <div className="bg-panel border border-borderdark rounded-xl p-10 text-center text-slate-400 text-sm">
+        <div className="glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">
           No patch generated yet for <span className="text-white font-medium">{activeFinding.title}</span>. Click{' '}
           <span className="text-indigo-400 font-semibold">Generate Patch</span> above to run LLM/template synthesis + dual validation.
         </div>
@@ -106,7 +106,7 @@ export function PatchReviewView({
         <>
           {/* Explanation + Confidence + Generation Source */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 bg-panel border border-borderdark rounded-xl p-4 space-y-2">
+            <div className="lg:col-span-2 glass-panel rounded-2xl p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Patch Explanation ({activePatch.file_path})
@@ -126,7 +126,7 @@ export function PatchReviewView({
               <p className="text-sm text-slate-200">{activePatch.explanation}</p>
             </div>
 
-            <div className="bg-panel border border-borderdark rounded-xl p-4 flex flex-col justify-between">
+            <div className="glass-panel rounded-2xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-400 font-medium">Confidence Score</span>
                 <span className="text-xl font-bold text-white">
@@ -148,7 +148,7 @@ export function PatchReviewView({
           </div>
 
           {/* Side-by-Side Monaco Diff Viewer */}
-          <div className="bg-panel border border-borderdark rounded-xl overflow-hidden">
+          <div className="glass-panel rounded-2xl overflow-hidden">
             <div className="px-4 py-2.5 border-b border-borderdark flex items-center justify-between text-xs text-slate-400">
               <span>Side-by-Side Code Diff (Original vs. Sandboxed Patch)</span>
               <span className="font-mono">{activePatch.file_path}</span>
@@ -166,7 +166,7 @@ export function PatchReviewView({
 
           {/* Dual Validation Report */}
           {vr && (
-            <div className="bg-panel border border-borderdark rounded-xl p-5 space-y-4">
+            <div className="glass-panel rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-white">
                   Hallucination Suppression — Dual Validation Report

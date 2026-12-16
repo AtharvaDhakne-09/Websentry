@@ -67,7 +67,7 @@ export function AttackChainView({ chains, onFixFinding }: Props) {
 
   if (chains.length === 0) {
     return (
-      <div className="bg-panel border border-borderdark rounded-xl p-10 text-center text-slate-400 text-sm">
+      <div className="glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">
         No correlated attack chains found for the selected scan. Run a demo scan on ShopSecure (PHP) or NodePulse (Node.js).
       </div>
     );
@@ -94,14 +94,14 @@ export function AttackChainView({ chains, onFixFinding }: Props) {
 
       {activeChain && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-          <div className="xl:col-span-2 bg-panel border border-borderdark rounded-xl overflow-hidden h-[460px]">
+          <div className="xl:col-span-2 glass-panel rounded-2xl overflow-hidden h-[460px]">
             <ReactFlow nodes={flowNodes} edges={flowEdges} fitView>
               <Background color="#1e293b" gap={18} />
               <Controls />
             </ReactFlow>
           </div>
 
-          <div className="bg-panel border border-borderdark rounded-xl p-5 space-y-4">
+          <div className="glass-panel rounded-2xl p-5 space-y-4">
             <div className="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
               <ShieldCheck className="w-5 h-5" />
               Chain-Level Remediation Plan

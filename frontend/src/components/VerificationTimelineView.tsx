@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckCircle2, RotateCcw, ShieldAlert, XCircle } from 'lucide-react';
 import type { Finding, VerificationRun } from '../types';
 import { StatusBadge } from './Badges';
+import { Reveal, SpotlightCard } from './motion';
 
 interface Props {
   verifications: VerificationRun[];
@@ -13,7 +14,7 @@ const STATE_STEPS = ['Detected', 'Patch Generated', 'Applied', 'Verifying', 'Ver
 export function VerificationTimelineView({ verifications, findings }: Props) {
   if (verifications.length === 0) {
     return (
-      <div className="bg-panel border border-borderdark rounded-xl p-10 text-center text-slate-400 text-sm">
+      <div className="glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">
         No verification runs recorded yet. Open <span className="text-indigo-400">Patch Review</span> and click{' '}
         <span className="text-emerald-400 font-semibold">Apply & Verify in Sandbox</span>.
       </div>
@@ -27,7 +28,8 @@ export function VerificationTimelineView({ verifications, findings }: Props) {
         const isRolledBack = ver.state === 'Rolled Back';
 
         return (
-          <div key={ver.id} className="bg-panel border border-borderdark rounded-xl p-5 space-y-5">
+          <Reveal key={ver.id}>
+          <SpotlightCard className="glass-panel rounded-2xl p-5 space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -127,7 +129,8 @@ export function VerificationTimelineView({ verifications, findings }: Props) {
                 </div>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
+          </Reveal>
         );
       })}
     </div>

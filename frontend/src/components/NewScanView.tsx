@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Globe, Radar, Server } from 'lucide-react';
+import { Reveal } from './motion';
 import type { BundledTarget } from '../types';
 
 interface Props {
@@ -37,8 +39,9 @@ export function NewScanView({ targets, onStartScan, liveLogs, scanning }: Props)
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <form onSubmit={handleSubmit} className="bg-panel border border-borderdark rounded-xl p-6 space-y-5">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <Reveal>
+      <form onSubmit={handleSubmit} className="glass-panel rounded-2xl p-6 space-y-5">
         <div>
           <h2 className="text-lg font-semibold text-white flex items-center gap-2">
             <Radar className="w-5 h-5 text-indigo-400" />
@@ -128,25 +131,32 @@ export function NewScanView({ targets, onStartScan, liveLogs, scanning }: Props)
 
         {error && <div className="text-xs text-rose-400 bg-rose-950/40 border border-rose-500/30 p-3 rounded-lg">{error}</div>}
 
-        <button
+        <motion.button
           type="submit"
           disabled={scanning}
-          className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm transition"
+          whileTap={{ scale: 0.98 }}
+          className="relative w-full overflow-hidden py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm shadow-[0_10px_28px_-12px_rgba(99,102,241,0.8)] transition-colors"
         >
-          {scanning ? 'Scan In Progress...' : 'Start Security Scan'}
-        </button>
+          {scanning && <motion.span aria-hidden className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            animate={{ x: ['-100%', '100%'] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }} />}
+          <span className="relative">{scanning ? 'Scan In Progress…' : 'Start Security Scan'}</span>
+        </motion.button>
       </form>
+      </Reveal>
 
       {/* Live WebSocket Progress Panel */}
-      <div className="bg-panel border border-borderdark rounded-xl p-6 flex flex-col">
+      <Reveal delay={0.1}>
+      <div className="glass-panel rounded-2xl p-6 flex flex-col">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-white">Live Scan Pipeline (WebSocket)</h3>
           <span className="text-xs font-mono text-indigo-300">{latestProgress}%</span>
         </div>
-        <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden mb-4">
-          <div
-            className="h-full bg-indigo-500 transition-all duration-300"
-            style={{ width: `${latestProgress}%` }}
+        <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden mb-4" role="progressbar" aria-valuenow={latestProgress} aria-valuemin={0} aria-valuemax={100}>
+          <motion.div
+            className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full"
+            initial={{ width: 0 }}
+            animate={{ width: `${latestProgress}%` }}
+            transition={{ type: 'spring', stiffness: 80, damping: 20 }}
           />
         </div>
         <div className="flex-1 bg-slate-950 border border-borderdark rounded-lg p-3 font-mono text-xs space-y-2 overflow-y-auto max-h-72">
@@ -154,13 +164,14 @@ export function NewScanView({ targets, onStartScan, liveLogs, scanning }: Props)
             <div className="text-slate-500">Waiting for scan job events...</div>
           ) : (
             liveLogs.map((log, i) => (
-              <div key={i} className="text-slate-300">
+              <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="text-slate-300">
                 <span className="text-indigo-400">[{log.stage}]</span> {log.message}
-              </div>
+              </motion.div>
             ))
           )}
         </div>
       </div>
+      </Reveal>
     </div>
   );
 }
