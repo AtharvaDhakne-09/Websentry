@@ -1,11 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
-  ArrowRight, ArrowUpRight, Box, CheckCircle2, ChevronLeft, ChevronRight, Clock, GitBranch,
+  ArrowRight, ArrowUpRight, Box, CheckCircle2, Clock, GitBranch,
   GitCompare, Lock, Play, Radar, RotateCcw, ScanSearch, Shield, ShieldAlert, Sparkles,
   Wrench, Workflow, X,
 } from 'lucide-react';
 import type { DashboardData, Scan } from '../types';
+import type { FolderEntry } from './Folder';
+import GooeyNav from './GooeyNav';
+import NeonGlyphs from './NeonGlyphs';
+import OpeningScene from './OpeningScene';
+import ScrollStack, { ScrollStackItem } from './ScrollStack';
+import TiltedCard, { TiltedCardLayer } from './TiltedCard';
+import VariableProximity from './VariableProximity';
+const Folder = lazy(() => import('./Folder'));
 import {
   AuroraBackground, BlurText, ClickSpark, CountUp, DecryptedText, EASE, GradientText,
   Magnetic, Reveal, SpotlightCard, TextType,
@@ -34,10 +42,99 @@ const MARQUEE_A = ['SQL Injection', 'XSS', 'Command Injection', 'Path Traversal'
 const MARQUEE_B = ['Detect', 'Correlate Attack Chains', 'Dual-Validate Patches', 'Attack Replay', 'Functional Tests', 'Regression Scan', 'Git Snapshot Rollback', 'SHA-256 Verified', 'Sandbox Isolated', 'Audit Trail'];
 
 export function LandingView({ dashboard, busy, onRunDemo, onOpenConsole }: Props) {
+  const loopStats = [
+    { label: 'Total scans', value: dashboard?.total_scans ?? 0 },
+    { label: 'Findings', value: dashboard?.total_findings ?? 0 },
+    { label: 'Attack chains', value: dashboard?.total_chains ?? 0 },
+    { label: 'Verified repairs', value: dashboard?.verified_repairs ?? 0 },
+  ];
+
   return (
     <div className="relative min-h-screen bg-slatebg text-slate-100 overflow-x-clip">
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 opacity-60">
+        <NeonGlyphs
+          colors={['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0']}
+          cellSize={16}
+          depth={12}
+          tilt={25}
+          turn={0}
+          perspective={60}
+          sway={0.5}
+          density={0.1}
+          speed={0.15}
+          trails={0.25}
+          glow={0.75}
+          scramble={0.5}
+          fade={0.75}
+          aberration={0.5}
+          mouseInteraction={true}
+          burstOnClick={true}
+          dpr={0.7}
+        />
+      </div>
       <PillNav onOpenConsole={onOpenConsole} />
-      <main>
+      <main className="relative z-10">
+        <OpeningScene
+          src="/features/dashboard.jpg"
+          alt="SecureLoop console dashboard showing live scan metrics, findings and attack chains"
+          label="SecureLoop · closed-loop auto-repair"
+          title={<>Every breach<br /><span className="opening__title-accent">hides a chain.</span></>}
+          hint="Scroll to open the frame"
+          skipLabel="Skip intro"
+          onSkip={() => {
+            const hero = document.getElementById('overview');
+            if (hero) window.scrollTo({ top: hero.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+          }}
+        >
+          <div className="w-full max-w-4xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-emerald-200 backdrop-blur-md">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-70 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              </span>
+              Live loop · API connected
+            </div>
+            <h2 className="mt-5 text-3xl sm:text-5xl xl:text-6xl font-extrabold tracking-[-0.04em] leading-[1.02] text-white text-balance">
+              Follow it. Patch it.{' '}
+              <span className="bg-gradient-to-r from-indigo-200 via-sky-300 to-emerald-300 bg-clip-text text-transparent">Prove it.</span>
+            </h2>
+            <p className="opening__overlay-copy mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">
+              SecureLoop scans the stack, correlates findings into cross-stack attack chains, synthesizes code-level patches,
+              then proves every repair live in a sandbox — or rolls it back automatically.
+            </p>
+            <div className="opening__overlay-stats mx-auto mt-7 grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {loopStats.map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 backdrop-blur-md">
+                  <div className="text-xl sm:text-2xl font-extrabold text-white tabular-nums tracking-tight">{stat.value}</div>
+                  <div className="mt-0.5 text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.16em] text-slate-400">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Magnetic>
+                <ClickSpark>
+                  <motion.button
+                    onClick={() => onOpenConsole('dashboard')}
+                    whileTap={{ scale: 0.97 }}
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_16px_44px_-12px_rgba(16,185,129,0.8)] transition-colors"
+                  >
+                    Open the console
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </motion.button>
+                </ClickSpark>
+              </Magnetic>
+              <Magnetic>
+                <button
+                  onClick={() => document.getElementById('how')?.scrollIntoView()}
+                  className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/70 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-indigo-300/60 hover:bg-slate-900/80"
+                >
+                  See how it works
+                  <ArrowRight className="h-4 w-4 text-indigo-300 transition-transform group-hover:translate-x-1" />
+                </button>
+              </Magnetic>
+            </div>
+          </div>
+        </OpeningScene>
         <Hero dashboard={dashboard} busy={busy} onRunDemo={onRunDemo} onOpenConsole={onOpenConsole} />
         <Marquee />
         <BentoGrid />
@@ -73,16 +170,19 @@ function PillNav({ onOpenConsole }: { onOpenConsole: (t?: ConsoleTab) => void })
 
   const go = (id: string) => {
     setOpen(false);
+    setActive(id);
     document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
+
+  const activeIndex = Math.max(0, SECTIONS.findIndex((s) => s.id === active));
 
   return (
     <motion.header
       initial={{ y: reduce ? 0 : -70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
       className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
-      <div className={`pointer-events-auto w-full max-w-3xl rounded-full border backdrop-blur-xl transition-all duration-500 ${
+      <div className={`pointer-events-auto w-full max-w-5xl rounded-full border backdrop-blur-xl transition-all duration-500 lg:rounded-none lg:border-transparent lg:bg-transparent lg:shadow-none lg:backdrop-blur-none ${
         scrolled ? 'bg-slate-950/75 border-slate-700/70 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]' : 'bg-slate-950/35 border-slate-700/40'}`}>
-        <div className="flex items-center gap-1.5 pl-4 pr-2 py-2">
+        <div className="flex items-center gap-2 pl-3 pr-2 py-2">
           <a href="#overview" onClick={(e) => { e.preventDefault(); go('overview'); }} className="flex items-center gap-2 mr-1 shrink-0" aria-label="SecureLoop home">
             <motion.span whileHover={reduce ? undefined : { rotate: 8, scale: 1.1 }} className="p-1.5 rounded-lg bg-indigo-600/25 border border-indigo-500/40">
               <Shield className="w-4 h-4 text-indigo-300" />
@@ -90,27 +190,33 @@ function PillNav({ onOpenConsole }: { onOpenConsole: (t?: ConsoleTab) => void })
             <span className="font-bold tracking-tight text-white text-sm hidden xs:inline sm:inline">Secure<span className="text-indigo-300">Loop</span></span>
           </a>
 
-          <nav aria-label="Sections" className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
-            {SECTIONS.map((s) => (
-              <button key={s.id} onClick={() => go(s.id)} aria-current={active === s.id ? 'true' : undefined}
-                className={`relative px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${active === s.id ? 'text-white' : 'text-slate-400 hover:text-white'}`}>
-                {active === s.id && (
-                  <motion.span layoutId="pill-active" transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-indigo-600/35 border border-indigo-400/40" />
-                )}
-                <span className="relative">{s.label}</span>
-              </button>
-            ))}
-          </nav>
+          <div className="hidden lg:flex flex-1 justify-center">
+            <GooeyNav
+              items={SECTIONS.map((s) => ({ label: s.label, href: `#${s.id}` }))}
+              initialActiveIndex={0}
+              activeIndex={activeIndex}
+              theme="dark"
+              size="md"
+              frame={true}
+              particleCount={15}
+              spread={56}
+              animationTime={600}
+              timeVariance={300}
+              gooeyness={0.5}
+              wobble={0.5}
+              hoverEffect={true}
+              onChange={(index) => go(SECTIONS[index].id)}
+            />
+          </div>
 
-          <div className="flex-1 md:hidden" />
+          <div className="flex-1 lg:hidden" />
           <Magnetic strength={0.18} className="hidden sm:inline-block">
             <button onClick={() => onOpenConsole('dashboard')}
               className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors shadow-[0_8px_24px_-8px_rgba(16,185,129,0.8)]">
               Open Console <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </Magnetic>
-          <button className="md:hidden p-2 rounded-full text-slate-300 hover:bg-slate-800/70 transition-colors" onClick={() => setOpen((v) => !v)}
+          <button className="lg:hidden p-2 rounded-full text-slate-300 hover:bg-slate-800/70 transition-colors" onClick={() => setOpen((v) => !v)}
             aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}>
             {open ? <X className="w-5 h-5" /> : <span className="block w-5 space-y-1.5"><span className="block h-0.5 bg-current rounded" /><span className="block h-0.5 bg-current rounded w-3.5 ml-auto" /></span>}
           </button>
@@ -119,7 +225,7 @@ function PillNav({ onOpenConsole }: { onOpenConsole: (t?: ConsoleTab) => void })
         <AnimatePresence>
           {open && (
             <motion.nav aria-label="Mobile sections" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: EASE }} className="md:hidden overflow-hidden">
+              transition={{ duration: 0.3, ease: EASE }} className="lg:hidden overflow-hidden">
               <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-1.5">
                 {SECTIONS.map((s, i) => (
                   <motion.button key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
@@ -144,22 +250,48 @@ function PillNav({ onOpenConsole }: { onOpenConsole: (t?: ConsoleTab) => void })
 function Hero({ dashboard, busy, onRunDemo, onOpenConsole }: Omit<Props, 'recentScans'>) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const yVisual = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70]);
   const opacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
-  const mx = useRef(0); const my = useRef(0);
-  const [glow, setGlow] = useState({ x: 50, y: 30 });
+  const glowRef = useRef<HTMLDivElement>(null);
+  const glowRaf = useRef(0);
+  const glowPos = useRef({ x: 0, y: 0 });
+  useEffect(() => () => { if (glowRaf.current) cancelAnimationFrame(glowRaf.current); glowRaf.current = 0; }, []);
   const onMouse = (e: React.MouseEvent) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.current = (e.clientX - r.left) / r.width; my.current = (e.clientY - r.top) / r.height;
-    setGlow({ x: mx.current * 100, y: my.current * 100 });
+    glowPos.current = { x: e.clientX, y: e.clientY };
+    if (glowRaf.current) return;
+    glowRaf.current = requestAnimationFrame(() => {
+      glowRaf.current = 0;
+      const el = glowRef.current;
+      const sec = ref.current;
+      if (!el || !sec) return;
+      const r = sec.getBoundingClientRect();
+      const gx = glowPos.current.x - r.left;
+      const gy = glowPos.current.y - r.top;
+      el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+      el.style.opacity = '1';
+    });
+  };
+  const onMouseLeave = () => {
+    if (glowRef.current) glowRef.current.style.opacity = '0';
   };
 
   return (
-    <section id="overview" ref={ref} onMouseMove={onMouse} className="relative scroll-mt-24 overflow-hidden">
-      <div aria-hidden className="absolute inset-0 transition-[background] duration-300"
-        style={{ background: `radial-gradient(720px circle at ${glow.x}% ${glow.y}%, rgba(99,102,241,0.13), transparent 60%)` }} />
+    <section id="overview" ref={ref} onMouseMove={onMouse} onMouseLeave={onMouseLeave} className="relative scroll-mt-24 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70"
+        style={{ background: 'radial-gradient(720px circle at 50% 30%, rgba(99,102,241,0.13), transparent 60%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div ref={glowRef}
+          className="absolute left-0 top-0 h-[760px] w-[760px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform"
+          style={{
+            marginLeft: -380,
+            marginTop: -380,
+            background: 'radial-gradient(closest-side, rgba(99,102,241,0.18), rgba(99,102,241,0.06) 46%, transparent 72%)',
+            transform: 'translate3d(-9999px, -9999px, 0)',
+          }} />
+      </div>
       <AuroraBackground />
       <motion.div style={{ opacity }} className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-36 sm:pt-44 pb-20 grid lg:grid-cols-2 gap-14 items-center">
         <div>
@@ -169,8 +301,24 @@ function Hero({ dashboard, busy, onRunDemo, onOpenConsole }: Omit<Props, 'recent
             <DecryptedText text="Closed-loop auto-repair platform" />
           </motion.div>
 
-          <BlurText as="h1" text="Vulnerabilities detected, patched and verified — automatically." delay={0.35}
-            className="text-4xl sm:text-5xl xl:text-[3.6rem] font-extrabold leading-[1.04] tracking-tight text-white" />
+          <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.6, ease: EASE }}
+            className="text-4xl sm:text-5xl xl:text-[3.6rem] font-extrabold leading-[1.04] tracking-tight text-white">
+            <div ref={titleRef} style={{ position: 'relative' }}>
+              <VariableProximity
+                label={'Vulnerabilities detected, patched and verified — automatically.'}
+                className={'variable-proximity-demo'}
+                fromFontVariationSettings="'wght' 400, 'opsz' 9"
+                toFontVariationSettings="'wght' 1000, 'opsz' 40"
+                containerRef={titleRef}
+                radius={100}
+                falloff="linear"
+                smoothing={0.2}
+                scale={1}
+                lift={0}
+                idleWave={false}
+              />
+            </div>
+          </motion.h1>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.6 }} className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
             SecureLoop scans web apps, links findings into attack chains, synthesizes code-level patches — then{' '}
@@ -193,7 +341,7 @@ function Hero({ dashboard, busy, onRunDemo, onOpenConsole }: Omit<Props, 'recent
             </Magnetic>
             <Magnetic>
               <button onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })}
-                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-800/70 backdrop-blur border border-slate-600 hover:border-indigo-400/60 text-white font-semibold text-sm transition-colors">
+                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-slate-800/80 border border-slate-600 hover:border-indigo-400/60 text-white font-semibold text-sm transition-colors">
                 Explore the loop <ArrowRight className="w-4 h-4 text-indigo-300 transition-transform group-hover:translate-x-1" />
               </button>
             </Magnetic>
@@ -209,7 +357,40 @@ function Hero({ dashboard, busy, onRunDemo, onOpenConsole }: Omit<Props, 'recent
 
         <motion.div style={{ y: yVisual }} initial={{ opacity: 0, y: reduce ? 0 : 40, rotateY: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0, rotateY: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 0.7 }} className="relative [perspective:1200px]">
-          <PipelineVisual />
+          <TiltedCard
+            altText="SecureLoop closed-loop pipeline"
+            captionText="Closed-loop pipeline"
+            containerHeight="420px"
+            containerWidth="100%"
+            imageHeight="420px"
+            imageWidth="100%"
+            radius={24}
+            rotateAmplitude={10}
+            scaleOnHover={1.04}
+            smoothness={0.28}
+            glare={0.45}
+            shadow={0.5}
+            style={{ marginInline: 'auto' }}
+            backContent={
+              <div className="flex h-full w-full flex-col justify-between rounded-3xl bg-[#0b1120] p-6 sm:p-7">
+                <div>
+                  <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-indigo-300">Inside the loop</div>
+                  <h3 className="mt-3 text-xl font-bold text-white tracking-tight">Detect → Patch → Prove</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                    Every finding is correlated into a cross-stack attack chain, patched with unified diffs, dual-validated,
+                    then verified live in a sandbox — or rolled back via Git with SHA-256 proof.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500">
+                  <RotateCcw className="w-3.5 h-3.5 text-indigo-300" /> Click to flip back
+                </div>
+              </div>
+            }
+          >
+            <TiltedCardLayer depth={30}>
+              <PipelineVisual />
+            </TiltedCardLayer>
+          </TiltedCard>
           <FloatChip className="-left-3 sm:-left-8 top-8" delay={0} icon={<CheckCircle2 className="w-4 h-4 text-emerald-300" />} label="Verified" sub="attack replay passed" />
           <FloatChip className="-right-2 sm:-right-5 bottom-24" delay={1.4} icon={<RotateCcw className="w-4 h-4 text-rose-300" />} label="Auto rollback" sub="git snapshot restored" />
           <FloatChip className="left-6 -bottom-4" delay={2.6} icon={<Lock className="w-4 h-4 text-indigo-300" />} label="SHA-256 matched" sub="tree hash verified" />
@@ -257,7 +438,7 @@ const PIPELINE = [
 
 function PipelineVisual() {
   return (
-    <div className="hero-frame relative rounded-3xl p-5 sm:p-6 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)]">
+    <div className="hero-frame relative flex h-full w-full flex-col rounded-3xl p-5 sm:p-6">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" /><span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" /><span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
@@ -276,7 +457,7 @@ function PipelineVisual() {
           </motion.li>
         ))}
       </ul>
-      <div className="mt-5">
+      <div className="mt-auto pt-5">
         <div className="flex justify-between text-[11px] font-mono text-slate-500 mb-1.5"><span>repair verification</span><span className="text-indigo-300">replay · tests · regression</span></div>
         <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
           <motion.div initial={{ width: '8%' }} animate={{ width: '62%' }} transition={{ delay: 1.9, duration: 1.4, ease: EASE }} className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400" />
@@ -319,6 +500,81 @@ const BENTO = [
   { span: 'md:col-span-2', icon: <RotateCcw className="w-6 h-6 text-emerald-300" />, title: 'Automatic Git Rollback', desc: 'Failed verification restores the pre-patch snapshot automatically. SHA-256 tree hashes prove the exact bytes came back — every attempt is written to the audit trail.', tag: 'snapshot · commit · SHA-256 exact match' },
 ];
 
+const FEATURE_CARDS = [
+  {
+    src: '/features/dashboard.jpg',
+    alt: 'SecureLoop console dashboard with live scan, finding and repair metrics',
+    eyebrow: 'Dashboard',
+    title: 'Every scan, one live view.',
+    desc: 'Track scans, findings, attack chains and verified repairs in real time, straight from the API.',
+    icon: <Radar className="h-3.5 w-3.5" />,
+    tone: 'border-indigo-400/30 bg-indigo-500/10 text-indigo-200',
+  },
+  {
+    src: '/features/chains.jpg',
+    alt: 'Attack chain graph correlating findings across frontend, backend and cloud infrastructure',
+    eyebrow: 'Attack chains',
+    title: 'Cross-stack attack chains.',
+    desc: 'Correlated frontend, backend and cloud findings mapped into one interactive exploit graph.',
+    icon: <Workflow className="h-3.5 w-3.5" />,
+    tone: 'border-violet-400/30 bg-violet-500/10 text-violet-200',
+  },
+  {
+    src: '/features/patches.jpg',
+    alt: 'Patch review screen showing the generated diff and dual-validation report',
+    eyebrow: 'Patch review',
+    title: 'Human-readable fixes, dual-validated.',
+    desc: 'Review generated patches with syntax, static-analysis and live execution proof attached.',
+    icon: <GitCompare className="h-3.5 w-3.5" />,
+    tone: 'border-sky-400/30 bg-sky-500/10 text-sky-200',
+  },
+  {
+    src: '/features/verifications.jpg',
+    alt: 'Verification timeline showing attack replay, functional tests and regression checks',
+    eyebrow: 'Verification',
+    title: 'Replay. Test. Regression scan.',
+    desc: 'The original exploit is replayed, the test suite runs and a regression scan confirms the fix.',
+    icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    tone: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200',
+  },
+  {
+    src: '/features/audit.jpg',
+    alt: 'Audit trail listing scan events, validation attempts and rollback proof',
+    eyebrow: 'Audit trail',
+    title: 'Every attempt, permanently logged.',
+    desc: 'Scan events, validation attempts, rollbacks and SHA-256 snapshot hashes in one timeline.',
+    icon: <Shield className="h-3.5 w-3.5" />,
+    tone: 'border-amber-400/30 bg-amber-500/10 text-amber-200',
+  },
+  {
+    src: '/features/targets.jpg',
+    alt: 'Bundled vulnerable targets available for demo scans',
+    eyebrow: 'Targets',
+    title: 'Real apps, ready to scan.',
+    desc: 'Bundled PHP and Node.js targets with seeded SQLite data for safe, repeatable demos.',
+    icon: <Box className="h-3.5 w-3.5" />,
+    tone: 'border-cyan-400/30 bg-cyan-500/10 text-cyan-200',
+  },
+  {
+    src: '/features/results.jpg',
+    alt: 'Scan results screen with severity-classified findings',
+    eyebrow: 'Results',
+    title: 'Findings ranked by real risk.',
+    desc: 'Severity-classified results with CWE mapping, evidence and links to chains and patches.',
+    icon: <ShieldAlert className="h-3.5 w-3.5" />,
+    tone: 'border-rose-400/30 bg-rose-500/10 text-rose-200',
+  },
+  {
+    src: '/features/new-scan.jpg',
+    alt: 'New scan form for configuring a target scan',
+    eyebrow: 'New scan',
+    title: 'One click to start the loop.',
+    desc: 'Pick a bundled target, launch a scan and watch the closed-loop repair pipeline run.',
+    icon: <ScanSearch className="h-3.5 w-3.5" />,
+    tone: 'border-fuchsia-400/30 bg-fuchsia-500/10 text-fuchsia-200',
+  },
+] as const;
+
 function BentoGrid() {
   return (
     <section id="features" className="relative scroll-mt-28 max-w-7xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
@@ -338,6 +594,94 @@ function BentoGrid() {
           </motion.div>
         ))}
       </motion.div>
+
+      <div className="mt-20 sm:mt-28">
+        <Reveal>
+          <div className="mb-2 flex flex-col gap-4 sm:mb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-indigo-300"><DecryptedText text="Real console" /></div>
+              <h3 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Every screen, live from the loop.</h3>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-slate-400">Captured from the running SecureLoop console during a real NodePulse scan — no mockups.</p>
+          </div>
+        </Reveal>
+        <div className="relative h-[600px] overflow-hidden rounded-[32px] border border-slate-800/80 bg-slate-950/50 shadow-[0_32px_90px_-36px_rgba(0,0,0,0.9)]">
+          <div aria-hidden className="pointer-events-none absolute -left-24 top-8 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.045)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
+
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-[12%] items-center justify-between px-5 sm:px-8">
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              </span>
+              Console tour
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-950/70 px-2.5 py-1 font-mono text-[10px] text-slate-400 backdrop-blur sm:inline-flex">
+              Scroll to stack <span aria-hidden="true">↓</span>
+            </span>
+          </div>
+
+          <ScrollStack
+            ariaLabel="SecureLoop console screens"
+            className="rounded-[32px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            itemDistance={40}
+            itemStackDistance={22}
+            stackPosition="12%"
+            itemScale={0.035}
+            baseScale={0.88}
+            dimAmount={0.18}
+            blurAmount={0}
+            tiltAmount={0}
+            rotationAmount={0}
+            holdDistance={220}
+            smoothScroll
+          >
+            {FEATURE_CARDS.map((feature, index) => (
+              <ScrollStackItem
+                key={feature.title}
+                itemClassName="group border border-slate-700/70"
+                style={{
+                  height: 'clamp(310px, 44vh, 340px)',
+                  padding: 0,
+                  background: 'linear-gradient(135deg, #0b1220 0%, #090d16 58%, #0c1626 100%)',
+                  borderRadius: '1.5rem',
+                }}
+              >
+                <div className="absolute inset-y-0 right-0 w-full overflow-hidden md:w-[58%]">
+                  <img
+                    src={feature.src}
+                    alt={feature.alt}
+                    loading={index < 3 ? 'eager' : 'lazy'}
+                    draggable={false}
+                    className="h-full w-full object-cover object-[22%_top] opacity-95 saturate-[0.95] transition duration-700 ease-out group-hover:scale-[1.02] group-hover:opacity-100 group-hover:saturate-100 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:object-left-top"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10 md:bg-gradient-to-r md:from-slate-950 md:via-slate-950/15 md:to-transparent"
+                  />
+                </div>
+                <div className="relative flex h-full flex-col justify-between gap-4 p-5 sm:p-8 lg:p-10">
+                  <div className="flex w-full items-start justify-between gap-4 md:max-w-[40%]">
+                    <span className={`inline-flex items-center gap-2 rounded-full border bg-slate-950/55 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] backdrop-blur-md ${feature.tone}`}>
+                      {feature.icon}
+                      {feature.eyebrow}
+                    </span>
+                    <span className="rounded-full border border-slate-700/70 bg-slate-950/60 px-2 py-1 font-mono text-[10px] tracking-[0.2em] text-slate-300 backdrop-blur-md">
+                      {String(index + 1).padStart(2, '0')} / {String(FEATURE_CARDS.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <div className="max-w-xl md:max-w-[40%]">
+                    <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-[28px]">{feature.title}</h3>
+                    <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">{feature.desc}</p>
+                  </div>
+                </div>
+              </ScrollStackItem>
+            ))}
+          </ScrollStack>
+        </div>
+      </div>
     </section>
   );
 }
@@ -490,74 +834,123 @@ const LIST_ITEMS = [
   { icon: <Shield className="w-4 h-4 text-emerald-300" />, text: 'Full audit trail: LLM calls, retries, validation and rollbacks' },
 ];
 
+function getFolderConfig(width: number): { size: number; layout: 'spread' | 'stack' } {
+  if (width < 640) {
+    const inner = Math.max(260, width - 40);
+    return { layout: 'stack', size: Math.min(1.45, Math.max(1, inner / 286.56)) };
+  }
+  if (width < 1024) return { layout: 'spread', size: 1.8 };
+  if (width < 1280) return { layout: 'stack', size: 1.75 };
+  return { layout: 'spread', size: 2.15 };
+}
+
+function useFolderConfig() {
+  const [config, setConfig] = useState(() => getFolderConfig(typeof window === 'undefined' ? 1280 : window.innerWidth));
+  useEffect(() => {
+    const onResize = () => setConfig(getFolderConfig(window.innerWidth));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return config;
+}
+
+function StagePage({ card, index }: { card: (typeof LOOP_CARDS)[number]; index: number }) {
+  return (
+    <div
+      className="loop-stage-page flex h-full w-full flex-col justify-between overflow-hidden rounded-[inherit] text-left"
+      style={{
+        backgroundColor: '#0d1526',
+        backgroundImage: 'linear-gradient(155deg, #1b2540 0%, #0d1526 48%, #0a101d 100%)',
+        padding: 'calc(12px * var(--folder-scale))',
+        gap: 'calc(6px * var(--folder-scale))',
+      }}
+    >
+      <div className="flex items-start justify-between" style={{ gap: 'calc(6px * var(--folder-scale))' }}>
+        <span
+          className="inline-flex shrink-0 items-center justify-center rounded-2xl border border-slate-600/70 bg-slate-900/80"
+          style={{ width: 'calc(32px * var(--folder-scale))', height: 'calc(32px * var(--folder-scale))' }}
+        >
+          {card.icon}
+        </span>
+        <span
+          className="font-mono uppercase tracking-wider text-slate-400"
+          style={{ fontSize: 'calc(7px * var(--folder-scale))' }}
+        >
+          {String(index + 1).padStart(2, '0')} / {String(LOOP_CARDS.length).padStart(2, '0')}
+        </span>
+      </div>
+      <div className="min-h-0">
+        <h4
+          className="font-extrabold leading-tight tracking-tight text-white"
+          style={{ fontSize: 'calc(15.5px * var(--folder-scale))' }}
+        >
+          {card.title}
+        </h4>
+        <p
+          className="leading-snug text-slate-300"
+          style={{ fontSize: 'calc(9.2px * var(--folder-scale))', marginTop: 'calc(4px * var(--folder-scale))' }}
+        >
+          {card.body}
+        </p>
+      </div>
+      <div
+        className="font-mono leading-snug text-indigo-300"
+        style={{ fontSize: 'calc(7.6px * var(--folder-scale))' }}
+      >
+        {card.meta}
+      </div>
+    </div>
+  );
+}
+
 function InteractiveShowcase({ dashboard }: { dashboard: DashboardData | null }) {
   const reduce = useReducedMotion();
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = LOOP_CARDS.length;
-
-  useEffect(() => {
-    if (reduce || paused) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % n), 4200);
-    return () => window.clearInterval(id);
-  }, [reduce, paused, n]);
-
-  const offsetFor = (i: number) => {
-    let d = i - index;
-    if (d > n / 2) d -= n;
-    if (d < -n / 2) d += n;
-    return d;
-  };
+  const { size: folderSize, layout: folderLayout } = useFolderConfig();
+  const [selectedStage, setSelectedStage] = useState<number | null>(null);
+  const folderItems = useMemo<FolderEntry[]>(
+    () => LOOP_CARDS.map((card, index) => ({ title: card.title, content: <StagePage card={card} index={index} /> })),
+    []
+  );
 
   return (
     <section id="interactive" className="relative scroll-mt-28 py-24 sm:py-32 overflow-hidden">
       <AuroraBackground />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
-        <SectionHeading eyebrow="Interactive" title="Step through the loop." sub="The same five stages the console executes on every scan. Use the controls — or let it play." />
+        <SectionHeading eyebrow="Interactive" title="Step through the loop." sub="The same five stages the console executes on every scan. Open the folder — click a stage page to zoom in, or drag pages out to explore." />
         <div className="grid lg:grid-cols-5 gap-10 items-center">
-          <div className="lg:col-span-3" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-            <div className="relative h-[300px] sm:h-[320px]" role="region" aria-label="Closed-loop stages carousel" aria-roledescription="carousel">
-              {LOOP_CARDS.map((c, i) => {
-                const d = offsetFor(i);
-                const active = d === 0;
-                return (
-                  <motion.article key={c.title} aria-hidden={!active}
-                    animate={reduce ? { opacity: active ? 1 : 0 } : {
-                      x: d * 26, y: Math.abs(d) * -14, rotate: d * 3.5, scale: 1 - Math.abs(d) * 0.07,
-                      opacity: Math.abs(d) > 2 ? 0 : 1 - Math.abs(d) * 0.35, zIndex: 10 - Math.abs(d),
-                    }}
-                    transition={{ type: 'spring', stiffness: 170, damping: 24 }}
-                    className="absolute inset-x-0 top-6 sm:top-8 mx-auto w-full max-w-xl glass-panel rounded-3xl p-7 sm:p-8" style={{ pointerEvents: active ? 'auto' : 'none' }}>
-                    <div className="flex items-center justify-between">
-                      <span className="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/70">{c.icon}</span>
-                      <span className="font-mono text-xs text-slate-500">{String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
-                    </div>
-                    <h3 className="mt-5 text-2xl font-extrabold text-white tracking-tight">{c.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{c.body}</p>
-                    <div className="mt-5 font-mono text-[11px] text-indigo-300">{c.meta}</div>
-                  </motion.article>
-                );
-              })}
-            </div>
-            <div className="flex items-center justify-center gap-3 mt-2">
-              <button onClick={() => setIndex((i) => (i - 1 + n) % n)} aria-label="Previous stage"
-                className="p-2.5 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white hover:border-indigo-400/60 transition-colors">
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <div className="flex gap-1.5" role="tablist" aria-label="Loop stages">
-                {LOOP_CARDS.map((c, i) => (
-                  <button key={c.title} role="tab" aria-selected={index === i} aria-label={c.title} onClick={() => setIndex(i)}
-                    className={`h-2 rounded-full transition-all duration-400 ${index === i ? 'w-7 bg-indigo-400' : 'w-2 bg-slate-700 hover:bg-slate-500'}`} />
-                ))}
+          <div className="lg:col-span-3">
+            <div className="relative flex flex-col items-center justify-center" role="region" aria-label="Closed-loop stages folder">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70"
+                style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.22), rgba(99,102,241,0.06) 45%, transparent 70%)' }}
+              />
+              <div className="relative flex w-full items-center justify-center py-4 sm:py-6">
+                <Suspense fallback={<div className="h-[300px] sm:h-[420px]" aria-hidden />}>
+                  <Folder
+                    label="Loop stages"
+                    items={folderItems}
+                    mode="book"
+                    variant="glass"
+                    color="#7aa7ff"
+                    paperColor="#0b1220"
+                    theme="dark"
+                    size={folderSize}
+                    layout={folderLayout}
+                    openOn="click"
+                    onOpenChange={(isOpen) => { if (!isOpen) setSelectedStage(null); }}
+                    onItemClick={(_item, index) => setSelectedStage((prev) => (prev === index ? null : index))}
+                  />
+                </Suspense>
               </div>
-              <button onClick={() => setIndex((i) => (i + 1) % n)} aria-label="Next stage"
-                className="p-2.5 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white hover:border-indigo-400/60 transition-colors">
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <p className="mt-2 max-w-md text-center text-[11px] font-mono text-slate-500" aria-live="polite">
+                {selectedStage === null
+                  ? folderLayout === 'stack'
+                    ? 'Click the folder to open it, then tap a stage page to zoom in.'
+                    : 'Click the folder to open it, then pick a stage page to zoom in.'
+                  : `Stage ${selectedStage + 1} of ${LOOP_CARDS.length}: ${LOOP_CARDS[selectedStage].title} — click the page again to release.`}
+              </p>
             </div>
-            <p className="mt-3 text-center text-[11px] font-mono text-slate-500" aria-live="polite">
-              Stage {index + 1} of {n}: {LOOP_CARDS[index].title}
-            </p>
           </div>
 
           <div className="lg:col-span-2">

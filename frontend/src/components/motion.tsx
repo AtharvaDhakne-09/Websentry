@@ -5,7 +5,6 @@ import {
   useMotionValue,
   useReducedMotion,
   useSpring,
-  useTransform,
   animate,
 } from 'framer-motion';
 
@@ -229,9 +228,12 @@ export function TextType({ phrases, className = '' }: { phrases: string[]; class
 export function AuroraBackground() {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
-      <div className="aurora-blob absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-indigo-600/25 blur-[110px]" />
-      <div className="aurora-blob-b absolute top-10 right-[-6rem] w-[30rem] h-[30rem] rounded-full bg-emerald-500/15 blur-[120px]" />
-      <div className="aurora-blob-c absolute bottom-[-10rem] left-1/3 w-[26rem] h-[26rem] rounded-full bg-sky-500/10 blur-[110px]" />
+      <div className="aurora-blob absolute -top-32 -left-24 w-[42rem] h-[42rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.28) 0%, rgba(79,70,229,0.11) 40%, transparent 70%)' }} />
+      <div className="aurora-blob-b absolute top-10 right-[-6rem] w-[40rem] h-[40rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.06) 40%, transparent 70%)' }} />
+      <div className="aurora-blob-c absolute bottom-[-10rem] left-1/3 w-[34rem] h-[34rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(14,165,233,0.12) 0%, rgba(14,165,233,0.05) 40%, transparent 70%)' }} />
       <div className="absolute inset-0 opacity-[0.13] [background-image:radial-gradient(rgba(148,163,184,0.5)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
     </div>
   );
@@ -240,9 +242,8 @@ export function AuroraBackground() {
 /* ---------- Cursor-follow ambient glow (desktop only, spring-smoothed) ---------- */
 export function CursorGlow() {
   const reduce = useReducedMotion();
-  const x = useMotionValue(-400); const y = useMotionValue(-400);
+  const x = useMotionValue(-600); const y = useMotionValue(-600);
   const sx = useSpring(x, { stiffness: 60, damping: 20 }); const sy = useSpring(y, { stiffness: 60, damping: 20 });
-  const bg = useTransform([sx, sy], ([vx, vy]: number[]) => `radial-gradient(520px circle at ${vx}px ${vy}px, rgba(99,102,241,0.07), transparent 65%)`);
   useEffect(() => {
     if (reduce || !isFinePointer()) return;
     const move = (e: MouseEvent) => { x.set(e.clientX); y.set(e.clientY); };
@@ -250,7 +251,14 @@ export function CursorGlow() {
     return () => window.removeEventListener('mousemove', move);
   }, [reduce, x, y]);
   if (reduce) return null;
-  return <motion.div aria-hidden className="fixed inset-0 z-0 pointer-events-none hidden md:block" style={{ background: bg }} />;
+  return (
+    <motion.div aria-hidden className="fixed top-0 left-0 z-0 pointer-events-none hidden md:block rounded-full"
+      style={{
+        x: sx, y: sy, width: 1040, height: 1040, marginLeft: -520, marginTop: -520,
+        background: 'radial-gradient(closest-side, rgba(99,102,241,0.08), rgba(99,102,241,0.03) 45%, transparent 72%)',
+        willChange: 'transform',
+      }} />
+  );
 }
 
 /* ---------- Click spark (lightweight, single burst) ---------- */

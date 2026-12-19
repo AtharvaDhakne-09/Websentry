@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
   Box,
   Clock,
   FileText,
@@ -24,6 +25,7 @@ import { ScanResultsView } from './components/ScanResultsView';
 import { VerificationTimelineView } from './components/VerificationTimelineView';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CursorGlow, DecryptedText, EASE } from './components/motion';
+import { Sidebar, SidebarBody, SidebarLabel, SidebarLink, useSidebar } from './components/ui/sidebar';
 import type {
   AttackChain,
   AuditLog,
@@ -57,8 +59,31 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
   { id: 'targets', label: 'Bundled Targets', icon: <Box className="w-4 h-4" /> },
 ];
 
+function ConsoleLogo() {
+  const { open, animate } = useSidebar();
+  return (
+    <a href="#" onClick={(e) => e.preventDefault()} className="relative z-20 flex items-center gap-2.5 px-1.5 py-1.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-indigo-500/40 bg-indigo-600/20 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
+        <Shield className="h-[18px] w-[18px] text-indigo-300" />
+      </span>
+      <motion.span
+        animate={{
+          display: animate ? (open ? 'inline-block' : 'none') : 'inline-block',
+          opacity: animate ? (open ? 1 : 0) : 1,
+        }}
+        transition={{ duration: 0.15 }}
+        className="min-w-0 overflow-hidden whitespace-nowrap"
+      >
+        <span className="block text-sm font-bold tracking-tight text-white">SecureLoop</span>
+        <span className="block text-[10px] text-slate-400">Auto-Repair Console</span>
+      </motion.span>
+    </a>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [targets, setTargets] = useState<BundledTarget[]>([]);
   const [scans, setScans] = useState<Scan[]>([]);
@@ -259,66 +284,55 @@ export default function App() {
 
       <CursorGlow />
 
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-panel/80 backdrop-blur-xl border-b md:border-b-0 md:border-r border-borderdark flex flex-col shrink-0 relative z-10 md:sticky md:top-0 md:h-screen">
-        <div className="p-5 border-b border-borderdark flex items-center gap-2.5">
-          <motion.div whileHover={reduceMotion ? undefined : { rotate: 6, scale: 1.06 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-            className="p-2 rounded-lg bg-indigo-600/20 border border-indigo-500/40 shadow-[0_0_24px_rgba(99,102,241,0.25)]">
-            <Shield className="w-5 h-5 text-indigo-400" />
-          </motion.div>
-          <div>
-            <div className="font-bold text-white tracking-tight">SecureLoop</div>
-            <div className="text-[11px] text-slate-400">PHP + Node.js Auto-Repair</div>
+      {/* Collapsible console sidebar (expands on hover, drawer on mobile) */}
+      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} animate={!reduceMotion}>
+        <SidebarBody className="justify-between gap-6">
+          <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+            <ConsoleLogo />
+            <nav aria-label="Primary" className="mt-7 flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => (
+                <SidebarLink
+                  key={item.id}
+                  link={{
+                    label: item.label,
+                    icon: item.icon,
+                    active: tab === item.id,
+                    onClick: () => {
+                      setTab(item.id);
+                      setSidebarOpen(false);
+                    },
+                  }}
+                />
+              ))}
+            </nav>
           </div>
-          <span className="ml-auto hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-2 py-0.5">
-            <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" /></span>
-            LIVE
-          </span>
-        </div>
 
-        <nav aria-label="Primary" className="p-3 space-y-1 flex-1 overflow-x-auto md:overflow-visible flex md:block gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = tab === item.id;
-            return (
-            <motion.button
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              aria-current={active ? 'page' : undefined}
-              whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-              className={`relative w-auto md:w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                active
-                  ? 'text-indigo-100'
-                  : 'text-slate-400 hover:text-white border border-transparent'
-              } ${active ? '' : 'hover:bg-slate-800/50'}`}
-            >
-              {active && (
-                <motion.span layoutId="nav-active" transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-lg bg-indigo-600/20 border border-indigo-500/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" />
-              )}
-              <span className="relative flex items-center gap-2.5 [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:scale-110">
-                {item.icon}
-                {item.label}
-              </span>
-            </motion.button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-borderdark text-[11px] text-slate-500 space-y-1.5 hidden md:block">
-          <div className="flex items-center gap-1.5 text-emerald-400">
-            <Activity className="w-3.5 h-3.5" />
-            Sandbox Isolation Active
+          <div className="space-y-2 border-t border-borderdark px-1 pt-3">
+            <div className="flex items-center gap-2 px-2 py-1 text-[11px] text-emerald-400" title="Sandbox Isolation Active">
+              <Activity className="h-3.5 w-3.5 shrink-0" />
+              <SidebarLabel>Sandbox Isolation Active</SidebarLabel>
+            </div>
+            <div className="px-2 text-[11px] text-slate-500">
+              <SidebarLabel>Git Snapshot Rollback Ready</SidebarLabel>
+            </div>
+            <div className="px-2 pb-1">
+              <SidebarLabel>
+                <DecryptedText text="SECURELOOP · CLOSED-LOOP REPAIR" className="font-mono text-[10px] text-slate-500" />
+              </SidebarLabel>
+            </div>
+            <SidebarLink
+              link={{
+                label: 'Back to site',
+                icon: <ArrowLeft className="h-[18px] w-[18px]" />,
+                onClick: () => {
+                  setTab('home');
+                  window.scrollTo({ top: 0 });
+                },
+              }}
+            />
           </div>
-          <div>Git Snapshot Rollback Ready</div>
-          <div className="pt-2 text-slate-600">
-            <DecryptedText text="SECURELOOP · CLOSED-LOOP REPAIR" className="font-mono text-[10px] text-slate-500" />
-          </div>
-          <button onClick={() => { setTab('home'); window.scrollTo({ top: 0 }); }}
-            className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/60 text-slate-300 hover:text-white hover:border-indigo-400/50 text-[11px] font-medium transition-colors">
-            ← Back to site
-          </button>
-        </div>
-      </aside>
+        </SidebarBody>
+      </Sidebar>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">

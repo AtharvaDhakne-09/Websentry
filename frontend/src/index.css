@@ -36,9 +36,7 @@ body {
 
 /* Glass panel utility */
 .glass-panel {
-  background: linear-gradient(180deg, rgba(30,41,59,.55), rgba(17,24,39,.75));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(30,41,59,.76), rgba(17,24,39,.9));
   border: 1px solid rgba(51,65,85,.8);
   box-shadow: 0 12px 40px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(248,250,252,.05);
 }
@@ -54,16 +52,19 @@ body {
 @keyframes gradient-pan { to { background-position: 200% center; } }
 @keyframes shiny { to { background-position: -200% center; } }
 
-/* Animated border sheen for primary hero panel */
-@keyframes border-rotate { to { --angle: 360deg; } }
-@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+/* Static border sheen for primary hero panel (no per-frame gradient repaint) */
 .hero-frame {
   position: relative;
   border: 1px solid transparent;
   background:
     linear-gradient(#0b1120, #0b1120) padding-box,
-    conic-gradient(from var(--angle), rgba(99,102,241,.55), rgba(52,211,153,.35), rgba(56,189,248,.25), rgba(99,102,241,.55)) border-box;
-  animation: border-rotate 7s linear infinite;
+    linear-gradient(135deg, rgba(99,102,241,.55), rgba(56,189,248,.32) 38%, rgba(52,211,153,.35) 68%, rgba(99,102,241,.55)) border-box;
+}
+
+/* Folder page content scales with the Folder geometry */
+.loop-stage-page svg {
+  width: calc(17px * var(--folder-scale));
+  height: calc(17px * var(--folder-scale));
 }
 
 /* Focus visibility */
